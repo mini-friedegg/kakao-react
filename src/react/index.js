@@ -1,0 +1,1 @@
+exports.reactService = require("./client");
