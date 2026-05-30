@@ -1,4 +1,4 @@
-# new-kakao-react
+# kakao-react
 
 > 카카오톡 **26.4.1** 버전 이후부터 새롭게 추가된 공감을 할 수 있는 모듈입니다.
 
@@ -147,6 +147,6 @@ MIT
 
 ## Github Issue
 이 라이브러리를 사용하는 중 문제가 발생했거나 질문이 생겼다면
-https://github.com/mini-friedegg/new-kakao-react/issues 에 남겨주세요
+https://github.com/mini-friedegg/kakao-react/issues 에 남겨주세요
 
 
