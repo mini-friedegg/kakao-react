@@ -1,134 +1,152 @@
-# new-kakao-react (V1.0.0)
+# new-kakao-react
 
-카카오톡 26.4.1. 버전부터 새로 추가 된 공감 모듈
+> 카카오톡 **26.4.1** 버전 이후부터 새롭게 추가된 공감을 할 수 있는 모듈입니다.
 
+---
+
+## 설치
+
+```bash
+npm install kakao-react
+```
+
+---
+
+## 빠른 시작
 
 ```javascript
-const { reactService } = require("new-kakao-react");
+const { reactService } = require("kakao-react");
+
+const client = new reactService("accessToken", "deviceUUID");
 ```
+
+---
 
 ## 사용법
 
-### 1. 클라이언트 생성
-
-```javascript
-const { reactService } = require("new-kakao-react");
-
-const client = new reactService(
-  "accessToken",
-  "deviceUUID"
-);
-```
-
-### 2. 공감 추가
+### 공감 추가
 
 ```javascript
 const res = await client.add({
-  chatId: "",
-  logId: "",
-  reactionId: "", 
-  linkId: "" //  오픈채팅만 (사실 없어도 되기는 함)
+  chatId: chatId,
+  logId: logId,
+  reactionId: reactionId(o),
+  linkId: linkId // 오픈채팅만
 });
-
-// 응답값:
-// { success: true, data: { revision: "..." } }
 ```
 
-### 3. 공감 제거
+**응답**
+```json
+{
+  "success": true,
+  "data": { "revision": "..." }
+}
+```
+| 필드 | 설명 |
+|------|------|
+| `revision ` | 같은 logId에 대해 공감 상태가 바뀔 때 업데이트되는 값 (처음은 0, 이후 추가/변경되면 값이 달라짐) |
+
+> remove() 메서드도 똑같습니다.
+
+---
+
+### 공감 제거
 
 ```javascript
 const res = await client.remove({
-  chatId: "",
-  logId: "",
-  reactionId: "",
-  linkId: "" //오픈채팅
+  chatId: chatId,
+  logId: logId,
+  reactionId: reactionId,
+  linkId: linkId // 오픈채팅만
 });
 ```
 
-### 4. 공감 사용자 조회
-
-```javascript
-const res = await client.member(
-  "chatId",
-  "logId",
-  "linkId" //오픈채팅
-);
-
-// 응답값:
-// {
-//   success: true,
-//   data: [
-//     { reactionId: "", userIds: [""] }
-//   ]
-// }
-```
-
-### 5. 공감 검색
-
-```javascript
-const res = await client.search("");
-
-// 성공 시
-// { success: true, data: [...] }
-```
-
-## API
-
-### `new reactService(accessToken, deviceUUID)`
-
-리액션 API 클라이언트를 생성합니다.
-
-- `accessToken`: 카카오 인증 토큰
-- `deviceUUID`: 디바이스 식별값
-
-### `add({ chatId, logId, reactionId, linkId })`
-
-메시지에 공감을 추가합니다.
-
-반환:
-
-```javascript
-{ success: true, data: { revision: "..." } }
-```
-
-### `remove({ chatId, logId, reactionId, linkId })`
-
-메시지의 공감을 제거합니다.
-
-반환:
-
-```javascript
-{ success: true, data: { revision: "..." } }
-```
-
-### `member(chatId, logId, linkId)`
-
-메시지 공감 상세(공감 ID별 사용자 목록)를 조회합니다.
-
-반환:
-
-```javascript
+**응답**
+```json
 {
-  success: true,
-  data: [
+  "success": true,
+  "data": { "revision": "..." }
+}
+```
+
+
+---
+
+### 공감 사용자 userId 조회
+
+```javascript
+const res = await client.member(chatId, logId, linkId //오픈채팅만);
+```
+
+**응답**
+```json
+{
+  "success": true,
+  "data": [
     {
-      reactionId: "",
-      userIds: [""]
+      "reactionId": reactionId,
+      "userIds": [userId]
     }
   ]
 }
 ```
 
-### `search(q)`
+---
 
-공감 키워드 검색을 수행합니다.
+### 공감 검색
 
-반환:
+키워드로 사용 가능한 공감 이모티콘을 검색합니다.
 
 ```javascript
-{ success: true, data: [...] }
+const res = await client.search("엄지척");
 ```
 
-## 라이선스
+**응답**
+```json
+{
+  "success": true,
+  "data": [
+    {
+      "mTagIds": [22],
+      "k": 2,
+      "o": "1200281_009",
+      "a": { "ko": "손" },
+      "productTier": "EMBEDDED"
+    },
+    {
+      "mTagIds": [22],
+      "k": 2,
+      "o": "1200282_026",
+      "a": { "ko": "엄지척" },
+      "productTier": "EMBEDDED"
+    },
+    {
+      "mTagIds": [156],
+      "k": 2,
+      "o": "1200509_023",
+      "a": { "ko": "알겠어요" },
+      "productTier": "BASIC"
+    }
+  ]
+}
+```
 
-ISC
+| 필드 | 설명 |
+|------|------|
+| `o` | 공감 ID (`reactionId`에 사용) |
+| `k` | 공감 타입 (2로 고정) |
+
+> 검색 결과의 o값은 `add()` / `remove()` 메서드의 `reactionId`로 사용됩니다.
+
+---
+
+## 라이선스
+MIT
+
+## 업데이트 로그
+
+## Github Issue
+이 라이브러리를 사용하는 중 문제가 발생했거나 질문이 생겼다면
+https://github.com/mini-friedegg/new-kakao-react/issues 에 남겨주세요
+
+
