@@ -30,7 +30,7 @@ const client = new reactService("accessToken", "deviceUUID");
 const res = await client.add({
   chatId: chatId,
   logId: logId,
-  reactionId: reactionId(o),
+  reactionId: reactionId //o,
   linkId: linkId // 오픈채팅만
 });
 ```
@@ -56,7 +56,7 @@ const res = await client.add({
 const res = await client.remove({
   chatId: chatId,
   logId: logId,
-  reactionId: reactionId,
+  reactionId: reactionId //o,
   linkId: linkId // 오픈채팅만
 });
 ```
