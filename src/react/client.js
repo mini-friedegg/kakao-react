@@ -4,10 +4,93 @@ const { generateHeader, processError } = require("../util");
 const BASE_URL = "https://talk-pilsner.kakao.com/emoticon/chat/rx";
 const requestClient = new Request();
 
+function parseReactionItems(reactionItems) {
+  return (reactionItems || []).map((item) => ({
+    reactionId: item.o,
+    kind: item.k,
+    name: item.a?.ko,
+    tagIds: item.mTagIds || [],
+  }));
+}
+
+function parseQuickbarTag(entry) {
+  const tag = entry?.tag || entry || {};
+  return {
+    tagId: tag.tagId,
+    tagName: tag.tagName,
+    items: parseReactionItems(tag.reactionItems),
+  };
+}
+
 class ReactService {
   constructor(accessToken, deviceUUID) {
     this.accessToken = accessToken;
     this.deviceUUID = deviceUUID;
+  }
+
+  async getAvailableReactions({ plus = false, plusRevision = 0, plusActive = false } = {}) {
+    const query = new URLSearchParams({
+      plusRevision: plusRevision.toString(),
+      plusActive: plusActive.toString(),
+    });
+    const path = plus ? "plus/views/reaction-picker" : `views/reaction-picker?${query}`;
+
+    const res = await requestClient.request(`${BASE_URL}/${path}`, {
+      method: "GET",
+      headers: generateHeader(this.accessToken, this.deviceUUID),
+    });
+
+    if (res.status !== 200) {
+      return {
+        success: false,
+        error: processError(res.status, {
+          401: "accessToken or deviceUUID does not match",
+        }),
+      };
+    }
+
+    const result = JSON.parse(res.body);
+    return {
+      success: true,
+      data: {
+        title: result?.basic?.title,
+        items: parseReactionItems(result?.basic?.reactionItems),
+        categories: (result?.categories || []).map(({ reactionItems, ...category }) => ({
+          ...category,
+          items: parseReactionItems(reactionItems),
+        })),
+        suggestedTags: result?.suggestedTags || [],
+      },
+    };
+  }
+
+  async getQuickbar(tagIds, { plus = false } = {}) {
+    const tags = (Array.isArray(tagIds) ? tagIds.join(",") : tagIds ?? "").toString();
+    const path = plus ? "plus/views/reaction-quickbar" : "views/reaction-quickbar";
+
+    const res = await requestClient.request(`${BASE_URL}/${path}?${new URLSearchParams({ tagIds: tags })}`, {
+      method: "GET",
+      headers: generateHeader(this.accessToken, this.deviceUUID),
+    });
+
+    if (res.status !== 200) {
+      return {
+        success: false,
+        error: processError(res.status, {
+          401: "accessToken or deviceUUID does not match",
+        }),
+      };
+    }
+
+    const result = JSON.parse(res.body);
+    return {
+      success: true,
+      data: {
+        tags: (result?.tags || []).map(parseQuickbarTag),
+        defaultTags: (result?.defaultTags || []).map(parseQuickbarTag),
+        intervalSeconds: result?.intervalSeconds,
+      },
+    };
   }
 
   async add({ chatId, logId, reactionId, linkId }) {
@@ -50,8 +133,10 @@ class ReactService {
     };
   }
 
-  async search(q) {
-    const res = await requestClient.request(`${BASE_URL}/views/reactions/instant-search`, {
+  async search(q, { plus = false } = {}) {
+    const path = plus ? "plus/views/reactions/instant-search" : "views/reactions/instant-search";
+
+    const res = await requestClient.request(`${BASE_URL}/${path}`, {
       method: "POST",
       headers: generateHeader(this.accessToken, this.deviceUUID),
       body: {
