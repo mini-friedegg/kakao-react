@@ -159,42 +159,6 @@ const plusRes = await client.getAvailableReactions({ plus: true });
 
 ---
 
-### 빠른 공감
-
-메시지를 길게 눌렀을 때 뜨는 태그별 빠른 공감 목록입니다.
-
-```javascript
-const res = await client.getQuickbar(2);
-const plusRes = await client.getQuickbar([2, 22], { plus: true });
-```
-
-| 옵션 | 기본값 | 설명 |
-|------|--------|------|
-| `tagIds` | - | 태그 ID 또는 ID 배열 (콤마로 합쳐서 전송) |
-| `plus` | `false` | `true`면 `plus/views/reaction-quickbar`로 조회합니다. |
-
-**응답**
-```json
-{
-  "success": true,
-  "data": {
-    "tags": [],
-    "defaultTags": [
-      {
-        "tagId": 2,
-        "tagName": "하트",
-        "items": [
-          { "reactionId": "1200509_028", "kind": 2, "name": "손하트", "tagIds": [2, 81] }
-        ]
-      }
-    ],
-    "intervalSeconds": 43200
-  }
-}
-```
-
----
-
 ### 공감 검색
 
 키워드로 사용 가능한 공감 이모티콘을 검색합니다. `plus: true`면 플러스 검색 엔드포인트(`plus/views/reactions/instant-search`)를 씁니다.
@@ -249,7 +213,6 @@ MIT
 ## 업데이트 로그
 
 - `getAvailableReactions` 추가 (플러스 계정 `plus: true` 지원)
-- `getQuickbar` 추가 (플러스 계정 `plus: true` 지원)
 - `search(q, { plus })` 플러스 검색 지원
 
 ## Github Issue
