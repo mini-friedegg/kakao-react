@@ -13,15 +13,6 @@ function parseReactionItems(reactionItems) {
   }));
 }
 
-function parseQuickbarTag(entry) {
-  const tag = entry?.tag || entry || {};
-  return {
-    tagId: tag.tagId,
-    tagName: tag.tagName,
-    items: parseReactionItems(tag.reactionItems),
-  };
-}
-
 class ReactService {
   constructor(accessToken, deviceUUID) {
     this.accessToken = accessToken;
@@ -60,35 +51,6 @@ class ReactService {
           items: parseReactionItems(reactionItems),
         })),
         suggestedTags: result?.suggestedTags || [],
-      },
-    };
-  }
-
-  async getQuickbar(tagIds, { plus = false } = {}) {
-    const tags = (Array.isArray(tagIds) ? tagIds.join(",") : tagIds ?? "").toString();
-    const path = plus ? "plus/views/reaction-quickbar" : "views/reaction-quickbar";
-
-    const res = await requestClient.request(`${BASE_URL}/${path}?${new URLSearchParams({ tagIds: tags })}`, {
-      method: "GET",
-      headers: generateHeader(this.accessToken, this.deviceUUID),
-    });
-
-    if (res.status !== 200) {
-      return {
-        success: false,
-        error: processError(res.status, {
-          401: "accessToken or deviceUUID does not match",
-        }),
-      };
-    }
-
-    const result = JSON.parse(res.body);
-    return {
-      success: true,
-      data: {
-        tags: (result?.tags || []).map(parseQuickbarTag),
-        defaultTags: (result?.defaultTags || []).map(parseQuickbarTag),
-        intervalSeconds: result?.intervalSeconds,
       },
     };
   }
